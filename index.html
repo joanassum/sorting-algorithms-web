@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithms Visualizer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-sort-amount-down"></i> Sorting Algorithms Visualizer</h1>
+            <p class="subtitle">Interactive visualization and explanation of popular sorting algorithms</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="control-panel">
+                    <h2><i class="fas fa-sliders-h"></i> Controls</h2>
+                    
+                    <div class="control-group">
+                        <label for="algorithm-select"><i class="fas fa-project-diagram"></i> Algorithm:</label>
+                        <select id="algorithm-select">
+                            <option value="bubble">Bubble Sort</option>
+                            <option value="selection">Selection Sort</option>
+                            <option value="insertion">Insertion Sort</option>
+                            <option value="merge">Merge Sort</option>
+                            <option value="quick">Quick Sort</option>
+                            <option value="heap">Heap Sort</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="array-size"><i class="fas fa-chart-bar"></i> Array Size:</label>
+                        <input type="range" id="array-size" min="10" max="100" value="40">
+                        <span id="size-value">40</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="speed"><i class="fas fa-tachometer-alt"></i> Speed:</label>
+                        <input type="range" id="speed" min="1" max="100" value="50">
+                        <span id="speed-value">Medium</span>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="generate-btn" class="btn secondary">
+                            <i class="fas fa-random"></i> Generate New Array
+                        </button>
+                        <button id="sort-btn" class="btn primary">
+                            <i class="fas fa-play"></i> Start Sorting
+                        </button>
+                        <button id="pause-btn" class="btn warning" disabled>
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button id="reset-btn" class="btn danger">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+
+                    <div class="stats">
+                        <h3><i class="fas fa-chart-line"></i> Statistics</h3>
+                        <div class="stat-item">
+                            <span>Comparisons:</span>
+                            <span id="comparisons">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Swaps:</span>
+                            <span id="swaps">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Time Complexity:</span>
+                            <span id="time-complexity">O(n²)</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Space Complexity:</span>
+                            <span id="space-complexity">O(1)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="algorithm-info">
+                    <h2><i class="fas fa-info-circle"></i> Algorithm Information</h2>
+                    <div id="algorithm-description">
+                        <h3>Bubble Sort</h3>
+                        <p>Bubble Sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.</p>
+                        
+                        <h4>How it works:</h4>
+                        <ol>
+                            <li>Start from the first element, compare it with the next</li>
+                            <li>If the first element is greater than the second, swap them</li>
+                            <li>Move to the next pair and repeat</li>
+                            <li>After each pass, the largest element "bubbles up" to its correct position</li>
+                            <li>Repeat until no swaps are needed</li>
+                        </ol>
+
+                        <div class="complexity">
+                            <div class="complexity-item">
+                                <strong>Best Case:</strong> O(n)
+                            </div>
+                            <div class="complexity-item">
+                                <strong>Average Case:</strong> O(n²)
+                            </div>
+                            <div class="complexity-item">
+                                <strong>Worst Case:</strong> O(n²)
+                            </div>
+                            <div class="complexity-item">
+                                <strong>Space:</strong> O(1)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="visualization-container">
+                    <h2><i class="fas fa-eye"></i> Visualization</h2>
+                    <div class="canvas-container">
+                        <canvas id="sorting-canvas"></canvas>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="color-box unsorted"></div>
+                                <span>Unsorted</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="color-box comparing"></div>
+                                <span>Comparing</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="color-box sorted"></div>
+                                <span>Sorted</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="color-box pivot"></div>
+                                <span>Pivot (Quick Sort)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-snippet">
+                    <h2><i class="fas fa-code"></i> Algorithm Implementation</h2>
+                    <pre><code class="language-javascript" id="algorithm-code">
+// Bubble Sort Implementation
+function bubbleSort(arr) {
+    let n = arr.length;
+    let swapped;
+    
+    do {
+        swapped = false;
+        for (let i = 0; i < n - 1; i++) {
+            if (arr[i] > arr[i + 1]) {
+                // Swap elements
+                [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+                swapped = true;
+            }
+        }
+        n--;
+    } while (swapped);
+    
+    return arr;
+}
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="algorithms-comparison">
+            <h2><i class="fas fa-balance-scale"></i> Algorithms Comparison</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Best Case</th>
+                        <th>Average Case</th>
+                        <th>Worst Case</th>
+                        <th>Space</th>
+                        <th>Stable</th>
+                        <th>In-Place</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Bubble Sort</td>
+                        <td>O(n)</td>
+                        <td>O(n²)</td>
+                        <td>O(n²)</td>
+                        <td>O(1)</td>
+                        <td>Yes</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>Selection Sort</td>
+                        <td>O(n²)</td>
+                        <td>O(n²)</td>
+                        <td>O(n²)</td>
+                        <td>O(1)</td>
+                        <td>No</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>Insertion Sort</td>
+                        <td>O(n)</td>
+                        <td>O(n²)</td>
+                        <td>O(n²)</td>
+                        <td>O(1)</td>
+                        <td>Yes</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>Merge Sort</td>
+                        <td>O(n log n)</td>
+                        <td>O(n log n)</td>
+                        <td>O(n log n)</td>
+                        <td>O(n)</td>
+                        <td>Yes</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>Quick Sort</td>
+                        <td>O(n log n)</td>
+                        <td>O(n log n)</td>
+                        <td>O(n²)</td>
+                        <td>O(log n)</td>
+                        <td>No</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>Heap Sort</td>
+                        <td>O(n log n)</td>
+                        <td>O(n log n)</td>
+                        <td>O(n log n)</td>
+                        <td>O(1)</td>
+                        <td>No</td>
+                        <td>Yes</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>Sorting Algorithms Visualizer &copy; 2023 | Created for educational purposes</p>
+            <p class="footer-links">
+                <a href="#"><i class="fab fa-github"></i> GitHub</a> |
+                <a href="#"><i class="fas fa-book"></i> Documentation</a> |
+                <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

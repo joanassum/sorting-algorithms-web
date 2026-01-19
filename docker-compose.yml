@@ -1,0 +1,8 @@
+version: '3.8'
+services:
+  sorting-visualizer:
+    build: .
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    container_name: sorting-algorithms-visualizer
